@@ -25,7 +25,7 @@ export default async function handler(req, res) {
     let tmdbUrl = '';
 
     // Determine if the key is a long Bearer token or a short v3 API key
-    const isBearer = TMDB_API_KEY.length > 50; 
+    const isBearer = TMDB_API_KEY.length > 50;
     const fetchOptions = isBearer ? {
       headers: {
         accept: 'application/json',
@@ -34,9 +34,9 @@ export default async function handler(req, res) {
     } : {};
 
     if (id) {
-      tmdbUrl = isBearer 
-        ? `https://api.themoviedb.org/3/movie/${id}?append_to_response=credits`
-        : `https://api.themoviedb.org/3/movie/${id}?api_key=${TMDB_API_KEY}&append_to_response=credits`;
+      tmdbUrl = isBearer
+        ? `https://api.themoviedb.org/3/movie/${id}?append_to_response=credits,watch/providers`
+        : `https://api.themoviedb.org/3/movie/${id}?api_key=${TMDB_API_KEY}&append_to_response=credits,watch/providers`;
     } else if (title) {
       let searchUrl = isBearer
         ? `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(title)}`
@@ -53,8 +53,8 @@ export default async function handler(req, res) {
 
       const movieId = searchData.results[0].id;
       tmdbUrl = isBearer
-        ? `https://api.themoviedb.org/3/movie/${movieId}?append_to_response=credits`
-        : `https://api.themoviedb.org/3/movie/${movieId}?api_key=${TMDB_API_KEY}&append_to_response=credits`;
+        ? `https://api.themoviedb.org/3/movie/${movieId}?append_to_response=credits,watch/providers`
+        : `https://api.themoviedb.org/3/movie/${movieId}?api_key=${TMDB_API_KEY}&append_to_response=credits,watch/providers`;
     } else {
       return res.status(400).json({ error: 'Movie ID or title is required' });
     }
