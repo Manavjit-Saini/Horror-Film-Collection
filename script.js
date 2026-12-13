@@ -767,7 +767,7 @@ function renderMovies(movies) {
         <img src="${posterUrl}" alt="${escapeHtml(movie.title)}" loading="lazy">
         <div class="movie-info">
           <h3>${escapeHtml(movie.title)}</h3>
-          `<p>${releaseYear}</p>`
+          <p>${escapeHtml(year)}</p>
           ${userRatingBadge}
         </div>
       </div>
