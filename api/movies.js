@@ -1,48 +1,74 @@
-export default async function handler(req, res) {
-  const { id, title, year } = req.query;
-  const apiKey = process.env.TMDB_API_KEY;
+import dotenv from 'dotenv';
+dotenv.config({ path: '.env.local' });
 
+const TMDB_API_KEY = process.env.TMDB_API_KEY;
+
+export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  if (req.method !== 'GET') {
+    return res.status(405).json({ error: `Method ${req.method} Not Allowed` });
+  }
+
+  if (!TMDB_API_KEY) {
+    return res.status(500).json({ success: false, error: 'TMDB API key is missing in environment variables' });
+  }
 
   try {
-    let movieId = id;
+    const { id, title, year } = req.query;
+    let tmdbUrl = '';
 
-    // If no ID is provided, search by title and year first to get the correct movie ID
-    if (!movieId) {
-      if (!title) {
-        return res.status(400).json({ error: 'Title or ID parameter is required' });
+    // Determine if the key is a long Bearer token or a short v3 API key
+    const isBearer = TMDB_API_KEY.length > 50;
+    const fetchOptions = isBearer ? {
+      headers: {
+        accept: 'application/json',
+        Authorization: `Bearer ${TMDB_API_KEY}`
       }
+    } : {};
 
-      const searchUrl = `https://api.themoviedb.org/3/search/movie?api_key=${apiKey}&query=${encodeURIComponent(title)}`;
-      const searchRes = await fetch(searchUrl);
+    if (id) {
+      tmdbUrl = isBearer
+        ? `https://api.themoviedb.org/3/movie/${id}?append_to_response=credits,watch/providers`
+        : `https://api.themoviedb.org/3/movie/${id}?api_key=${TMDB_API_KEY}&append_to_response=credits,watch/providers`;
+    } else if (title) {
+      let searchUrl = isBearer
+        ? `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(title)}`
+        : `https://api.themoviedb.org/3/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(title)}`;
+
+      if (year) searchUrl += `&primary_release_year=${year}`;
+
+      const searchRes = await fetch(searchUrl, fetchOptions);
       const searchData = await searchRes.json();
 
-      if (searchData.results && searchData.results.length > 0) {
-        const matchedMovie = searchData.results.find(m => {
-          if (!m.release_date) return false;
-          const movieYear = m.release_date.split('-')[0];
-          return year ? movieYear === year : true;
-        }) || searchData.results[0];
-
-        movieId = matchedMovie.id;
-      } else {
-        return res.status(404).json({ error: 'Movie not found' });
+      if (!searchData.results || searchData.results.length === 0) {
+        return res.status(404).json({ success: false, error: 'Movie not found', queryReceived: { title, year } });
       }
+
+      const movieId = searchData.results[0].id;
+      tmdbUrl = isBearer
+        ? `https://api.themoviedb.org/3/movie/${movieId}?append_to_response=credits,watch/providers`
+        : `https://api.themoviedb.org/3/movie/${movieId}?api_key=${TMDB_API_KEY}&append_to_response=credits,watch/providers`;
+    } else {
+      return res.status(400).json({ error: 'Movie ID or title is required' });
     }
 
-    // Fetch full movie details including runtime and credits (director & cast) using the ID
-    const detailsUrl = `https://api.themoviedb.org/3/movie/${movieId}?api_key=${apiKey}&append_to_response=credits`;
-    const detailsRes = await fetch(detailsUrl);
-    const movieData = await detailsRes.json();
+    const response = await fetch(tmdbUrl, fetchOptions);
+    const data = await response.json();
 
-    if (!movieData || movieData.success === false) {
-      return res.status(404).json({ error: 'Movie details not found' });
+    if (!response.ok) {
+      return res.status(response.status).json({ success: false, error: data.status_message || 'TMDB Error' });
     }
 
-    return res.status(200).json(movieData);
-
+    return res.status(200).json(data);
   } catch (error) {
-    console.error('TMDB API Error:', error);
-    return res.status(500).json({ error: 'Failed to fetch movie details' });
+    console.error('Movies API error:', error);
+    return res.status(500).json({ success: false, error: 'Internal Server Error' });
   }
 }
