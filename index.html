@@ -3,29 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <title>Horror Film Collection</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <h1>Horror Film Collection 1</h1>
+  <header class="site-topbar app-header">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <h1 class="brand-logo">Scarecrypt</h1>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <nav class="primary-nav" aria-label="Primary Sections">
+          <div id="eras-nav-group" class="nav-dropdown-group">
+            <button type="button" id="tab-eras" class="primary-nav-btn active" aria-haspopup="true" aria-expanded="false">
+              Eras <span class="nav-caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="eras-dropdown-menu" class="eras-dropdown-menu hidden" role="menu" aria-label="Select Horror Era"></div>
+          </div>
+          <button type="button" id="tab-watchlist" class="primary-nav-btn">My Watchlist</button>
+          <button type="button" id="tab-dashboard" class="primary-nav-btn">Stats Dashboard</button>
+        </nav>
+      </div>
 
-  <!-- Container for the Top Era Navigation Buttons -->
-  <div class="era-nav"></div>
+      <!-- Auth0 Login / User Controls -->
+      <div id="auth-controls" class="auth-controls auth-bar">
+        <span id="auth-loading">Checking session...</span>
 
-  <!-- Container for rendered movies -->
+        <div id="logged-out-view" class="hidden">
+          <button id="btn-login" class="auth-signin-pill" type="button">Sign In</button>
+          <button id="btn-signup" class="auth-secondary-btn" type="button">Sign Up</button>
+        </div>
+
+        <div id="logged-in-view" class="hidden">
+          <span id="user-display"></span>
+          <button id="btn-logout" class="auth-secondary-btn" type="button">Log Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Container for rendered movies or dashboard charts -->
   <div id="movie-container"></div>
 
-  <!-- Link for JavaScript file -->
-  <script src="script.js"></script>
-<!-- Movie Detail Modal -->
-<div id="movie-modal" class="modal-overlay hidden">
-  <div class="modal-content">
-    <button id="modal-close" class="modal-close-btn">&times;</button>
-    <div id="modal-body" class="modal-body">
-      <!-- Dynamic movie details go here -->
+  <!-- Movie Detail Modal -->
+  <div id="movie-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <button id="modal-close" class="modal-close-btn">&times;</button>
+      <div id="modal-body" class="modal-body">
+        <!-- Dynamic movie details go here -->
+      </div>
     </div>
   </div>
-</div>
+
+  <!-- Auth0 SPA SDK (Browser UMD Bundle) -->
+  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.1/auth0-spa-js.production.js"></script>
+
+  <!-- Chart.js UMD Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+
+  <!-- Main Application Script -->
+  <script src="script.js"></script>
 </body>
 </html>
